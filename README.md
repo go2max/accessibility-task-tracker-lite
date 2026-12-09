@@ -84,6 +84,8 @@ Each prints a "passed" line on success and exits non-zero on failure.
 
 Friendly fixes, doc improvements and bug reports are welcome. See [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md).
 
+Want to try it on a real site first? Follow the hands-on checklist in [docs/TESTING.md](docs/TESTING.md).
+
 ## About / Built with AI
 
 This plugin was **designed and written by Maxxed AI**. The code is AI-generated and was human-reviewed and directed. We think you should know that.
