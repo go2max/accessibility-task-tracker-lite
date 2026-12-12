@@ -1,6 +1,7 @@
 === Accessibility Task Tracker ===
 Tags: accessibility, workflow, tasks, remediation, audit
 Requires at least: 6.2
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 1.1.0
 License: GPLv2 or later
@@ -24,7 +25,7 @@ Features:
 
 This plugin does not scan a website, certify WCAG conformance, guarantee legal compliance, or replace a qualified accessibility review. It makes no external requests and adds nothing to your public site.
 
-Built with AI: designed and written by Maxxed AI (AI-generated code, human-reviewed). Please review and test on a staging site before production use.
+Written with AI assistance and human-reviewed; as with any plugin, try it on a staging site first.
 
 == Installation ==
 
@@ -51,7 +52,22 @@ Users with the manage_options capability (administrators).
 
 Settings are removed; task records are kept.
 
+== Screenshots ==
+
+1. Task list with severity and status badges and the CSV export button.
+2. Editing a task: severity, workflow status and affected URL.
+3. Settings: default severity, default status and CSV export limit.
+
 == Changelog ==
+
+= Unreleased =
+* Fix: Settings page drop-downs now have accessible names (axe "select-name").
+* Fix: Task Details fields are explicitly labelled; badge and option labels are translatable.
+* Fix: Tasks with no severity or status show a dash instead of an empty badge.
+* Fix: CSV export no longer triggers a PHP 8.4 deprecation and uses RFC 4180 quoting.
+* Fix: Leading tab and carriage return are neutralised in CSV cells.
+* Fix: Version 1.0 data in trashed tasks is migrated too.
+
 
 = 1.1.0 =
 * Migrates version 1.0 task data to the current field names.

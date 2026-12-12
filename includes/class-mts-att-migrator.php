@@ -45,7 +45,9 @@ final class MTS_ATT_Migrator {
 		$task_ids = get_posts(
 			array(
 				'post_type'      => MTS_Accessibility_Task_Tracker::TYPE,
-				'post_status'    => 'any',
+				// "any" skips trashed posts. Include them, or a legacy task restored
+				// from the trash after the schema marker moves on would lose its fields.
+				'post_status'    => array( 'any', 'trash' ),
 				'posts_per_page' => -1,
 				'fields'         => 'ids',
 				'orderby'        => 'ID',

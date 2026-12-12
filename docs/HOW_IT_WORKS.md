@@ -10,7 +10,7 @@ includes/class-mts-att-rules.php          Pure validation helpers (severity, sta
 includes/class-mts-att-migrator.php       One-time 1.0 -> 1.1 meta key migration
 assets/admin.css                          Styling, loaded only on this plugin's screens
 languages/                                Place for translation files
-tests/                                    Plain-PHP tests
+tests/                                    PHPUnit tests (no WordPress needed)
 ```
 
 ## Architecture

@@ -1,97 +1,91 @@
 # Accessibility Task Tracker
 
-A calm, private to-do list for accessibility fixes, living inside your WordPress admin.
+[![CI](https://github.com/go2max/accessibility-task-tracker-lite/actions/workflows/ci.yml/badge.svg)](https://github.com/go2max/accessibility-task-tracker-lite/actions/workflows/ci.yml)
+[![License: GPL v2+](https://img.shields.io/badge/license-GPL--2.0--or--later-blue.svg)](LICENSE)
+![PHP 7.4+](https://img.shields.io/badge/PHP-7.4%2B-777bb4.svg)
+![WordPress 6.2+](https://img.shields.io/badge/WordPress-6.2%2B-21759b.svg)
 
-Accessibility work is mostly people work: someone reviews a page, spots a problem, and someone else has to fix it and remember to come back. This plugin gives that work a home. Each problem becomes a **task** with a severity, a status, the page it affects, and your own notes. When you need to share progress, export everything to a CSV.
+**A private, admin-only to-do list for accessibility fixes, inside WordPress.** Someone reviews a page and spots a problem; this plugin turns it into a task with a severity, a status and the affected URL, so it gets fixed and checked off. Export to CSV when you need to report progress.
 
-> **It is a tracker, not a scanner.** It never audits your site, never certifies WCAG conformance, and never gives legal advice. It records what *humans* found and fixed.
+![Task list with colour-and-text severity and status badges](assets/screenshots/task-list.png)
+
+It is a **tracker, not a scanner**: it records what people found, and never claims to audit your site or certify WCAG conformance.
 
 ## Features
 
-- Private "Accessibility Tasks" area, visible to administrators only
-- Four severity levels: Low, Medium, High, Critical
-- Four statuses: Open, In Progress, Blocked, Resolved
-- Affected URL field (shown as a link in the list)
-- Free-form notes using the normal WordPress editor
-- Colored badges in the task list so problems stand out
-- CSV export of all tasks, protected against spreadsheet formula tricks
-- Settings for default severity, default status and export size
-- Nothing added to your public site at all
+- **Tasks** with four severities (Low, Medium, High, Critical) and four statuses (Open, In Progress, Blocked, Resolved)
+- **Affected URL** per task, shown as a link in the list
+- **Notes** in the normal WordPress editor
+- **Badges** in the list that carry meaning in text, not colour alone
+- **CSV export** with spreadsheet-formula protection (up to 1,000 tasks per file)
+- **Settings** for default severity, default status and export size
+- **Administrators only**: every capability maps to `manage_options`
+- **Nothing public**: no front-end output, no REST endpoints, no external requests, no tracking
+- **Its own admin screens pass axe-core** (WCAG 2.2 AA rules) with no violations in plugin markup
 
-## Quick start
+| Edit a task | Settings |
+|---|---|
+| ![Task edit screen with the Task Details box: severity, workflow status and affected URL](assets/screenshots/edit-task.png) | ![Settings page: default severity, default status, CSV export limit](assets/screenshots/settings.png) |
 
-1. Copy this folder to `wp-content/plugins/accessibility-task-tracker/` (or zip it and use Plugins > Add New > Upload).
-2. Activate **Accessibility Task Tracker**.
-3. Click **Accessibility Tasks > Add New**.
-4. Give the task a title (for example "Logo image has no alt text"), pick a severity and status, paste the affected URL, and describe the fix in the editor.
-5. Publish. Done.
+## Install
 
-More detail: [docs/INSTALLATION.md](docs/INSTALLATION.md) and [docs/USER_GUIDE.md](docs/USER_GUIDE.md).
+**As a zip:** on GitHub choose *Code > Download ZIP* (or a release zip, when one is published), then in WordPress go to *Plugins > Add New > Upload Plugin*, upload it, and activate **Accessibility Task Tracker**.
 
-## Usage walkthrough
+**From source:**
 
-1. **Add tasks** as you review pages. Short, specific titles work best.
-2. **Triage** using the list screen: sort by date, scan the severity badges.
-3. **Move work along** by editing a task and changing its status to In Progress, Blocked, or Resolved.
-4. **Report** with the *Export accessibility tasks* button above the list. Open the CSV in any spreadsheet.
-5. **Tune defaults** under *Accessibility Tasks > Settings* so new tasks start with the severity and status you use most.
+```bash
+cd wp-content/plugins
+git clone https://github.com/go2max/accessibility-task-tracker-lite.git accessibility-task-tracker
+```
 
-## How it works under the hood
+Then activate it under *Plugins*. No build step; `composer` is only needed to run the tests.
 
-Each task is a post of a private custom post type, `a11y_task`. Severity, status and URL are stored as post meta (`_mts_att_severity`, `_mts_att_status`, `_mts_att_url`). Settings are one option, `mts_att_settings`. Every capability is mapped to `manage_options`, so only administrators can see or edit tasks. There is no front-end output and no REST API exposure.
+## Usage
 
-Full tour with a file map and data flow: [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md).
+1. Go to **Accessibility Tasks > Add Accessibility Task**.
+2. Write a short, specific title (for example "Logo image has no alt text"), choose a severity and status, paste the affected URL, and describe the fix in the editor.
+3. Publish. Move the task through **In Progress**, **Blocked** and **Resolved** as work happens.
+4. Click **Export accessibility tasks** above the list to download a CSV.
+5. Under **Accessibility Tasks > Settings**, set the severity and status new tasks start with.
 
-## Privacy and safety notes
-
-**Reads:** its own tasks and settings in your WordPress database.
-**Writes:** task posts, three meta fields per task, one settings option, one schema-version option.
-**Never does:** scan or crawl your site, call external servers, load remote scripts or fonts, track visitors, send emails, or change your theme or content.
-
-Safety measures: nonce checks on every form, administrator-only capability checks, sanitising and allow-listing of all saved values, output escaping, and CSV formula neutralisation. Uninstalling removes settings but **keeps your task records**.
-
-## Limitations
-
-- It does not find accessibility problems; you (or an auditor) do.
-- No assignees, due dates, comments, or notifications.
-- CSV export includes at most 1,000 tasks per download (adjustable down in Settings). This is a safety limit.
-- Task list is the standard WordPress list; there are no custom filters for severity or status.
-- English strings with translation support, but no bundled translations.
+More: [User guide](docs/USER_GUIDE.md) · [How it works](docs/HOW_IT_WORKS.md) · [Manual test checklist](docs/TESTING.md)
 
 ## FAQ
 
-**Does it make my site accessible or compliant?** No. See [docs/FAQ.md](docs/FAQ.md).
+**Does it make my site accessible or compliant?**
+No. It helps you organise fixes that people identify. It makes no compliance or legal claims.
 
-**Can editors see the tasks?** No, administrators only.
+**Who can see the tasks?**
+Administrators only (`manage_options`). Tasks are never shown on the public site.
 
-**What happens to my tasks if I delete the plugin?** They stay in the database.
+**Where is the data stored?**
+Each task is a private `a11y_task` post. Severity, status and URL are post meta (`_mts_att_severity`, `_mts_att_status`, `_mts_att_url`); settings are one option, `mts_att_settings`.
 
-More answers in [docs/FAQ.md](docs/FAQ.md).
+**What happens to my tasks if I delete the plugin?**
+Settings are removed; task records are kept so you don't lose your history by accident.
 
-## Running the tests
+**I used version 1.0. Will my tasks survive the upgrade?**
+Yes. Old field values are copied to the new keys once, without overwriting or deleting anything (trashed tasks included).
 
-The tests are plain PHP scripts and need no WordPress, database or Composer:
+More in [docs/FAQ.md](docs/FAQ.md).
 
-```bash
-php tests/test-rules.php
-php tests/test-migrator.php
-php tests/test-bootstrap.php accessibility-task-tracker.php
-```
+## Requirements
 
-Each prints a "passed" line on success and exits non-zero on failure.
+- WordPress 6.2 or later (tested on 7.2)
+- PHP 7.4 or later (CI runs 7.4, 8.1, 8.3 and 8.4)
 
 ## Contributing
 
-Friendly fixes, doc improvements and bug reports are welcome. See [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md).
+Issues and pull requests are welcome; see [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md). To run the checks locally:
 
-Want to try it on a real site first? Follow the hands-on checklist in [docs/TESTING.md](docs/TESTING.md).
+```bash
+composer install
+composer lint   # php -l on every file
+composer test   # PHPUnit, no WordPress or database needed
+```
 
-## About / Built with AI
-
-This plugin was **designed and written by Maxxed AI**. The code is AI-generated and was human-reviewed and directed. We think you should know that.
-
-An honest note: AI-written code can contain mistakes that look convincing. Please read the code and test it on a staging site before using it in production, and back up your database first. The code is small and commented to make that review easy.
+The code was written with AI assistance and is human-reviewed; as with any plugin, try it on a staging site first.
 
 ## License
 
-GPL-2.0-or-later. See [LICENSE](LICENSE).
+[GPL-2.0-or-later](LICENSE)
