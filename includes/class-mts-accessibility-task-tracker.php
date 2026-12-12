@@ -107,27 +107,61 @@ final class MTS_Accessibility_Task_Tracker {
 		$status = get_post_meta( $post->ID, '_mts_att_status', true ) ?: $s['default_status'];
 		wp_nonce_field( 'mts_att_save_' . $post->ID, 'mts_att_nonce' ); // Proves the form came from this screen.
 		echo '<div class="mts-att-fields">';
-		self::select_field( 'mts_att_severity', __( 'Severity', 'accessibility-task-tracker' ), array( 'low', 'medium', 'high', 'critical' ), MTS_ATT_Rules::severity( $severity ) );
-		self::select_field( 'mts_att_status', __( 'Workflow status', 'accessibility-task-tracker' ), array( 'open', 'in-progress', 'blocked', 'resolved' ), MTS_ATT_Rules::status( $status ) );
-		echo '<label class="mts-att-wide"><span>' . esc_html__( 'Affected URL', 'accessibility-task-tracker' ) . '</span><input type="url" name="mts_att_url" value="' . esc_attr( get_post_meta( $post->ID, '_mts_att_url', true ) ) . '" placeholder="https://example.com/page"></label>';
+		self::select_field( 'mts_att_severity', __( 'Severity', 'accessibility-task-tracker' ), self::severity_labels(), MTS_ATT_Rules::severity( $severity ) );
+		self::select_field( 'mts_att_status', __( 'Workflow status', 'accessibility-task-tracker' ), self::status_labels(), MTS_ATT_Rules::status( $status ) );
+		echo '<label class="mts-att-wide" for="mts_att_url"><span>' . esc_html__( 'Affected URL', 'accessibility-task-tracker' ) . '</span><input type="url" id="mts_att_url" name="mts_att_url" value="' . esc_attr( get_post_meta( $post->ID, '_mts_att_url', true ) ) . '" placeholder="https://example.com/page"></label>';
 		echo '</div><p class="description">' . esc_html__( 'This tracker records human-reviewed work. It does not scan, certify, or guarantee accessibility compliance.', 'accessibility-task-tracker' ) . '</p>';
 	}
 
 	/**
-	 * Print one labelled drop-down. Used by both the task box and the Settings page.
+	 * Translatable display names for each severity, keyed by stored value.
 	 *
-	 * @param string $name           Form field name.
-	 * @param string $label          Visible label text (may be empty).
-	 * @param array  $values         Allowed option values.
+	 * @return array<string,string>
+	 */
+	public static function severity_labels() {
+		return array(
+			'low'      => __( 'Low', 'accessibility-task-tracker' ),
+			'medium'   => __( 'Medium', 'accessibility-task-tracker' ),
+			'high'     => __( 'High', 'accessibility-task-tracker' ),
+			'critical' => __( 'Critical', 'accessibility-task-tracker' ),
+		);
+	}
+
+	/**
+	 * Translatable display names for each workflow status, keyed by stored value.
+	 *
+	 * @return array<string,string>
+	 */
+	public static function status_labels() {
+		return array(
+			'open'        => __( 'Open', 'accessibility-task-tracker' ),
+			'in-progress' => __( 'In Progress', 'accessibility-task-tracker' ),
+			'blocked'     => __( 'Blocked', 'accessibility-task-tracker' ),
+			'resolved'    => __( 'Resolved', 'accessibility-task-tracker' ),
+		);
+	}
+
+	/**
+	 * Print one drop-down. Used by both the task box and the Settings page.
+	 *
+	 * The select always gets an id equal to its name. With a label it is wrapped
+	 * in that <label>; without one the caller must print a <label for="..."> that
+	 * points at the id (the Settings table does this), so the control always has
+	 * an accessible name.
+	 *
+	 * @param string $name           Form field name (also used as the id).
+	 * @param string $label          Visible label text, or '' when the caller labels it.
+	 * @param array  $options        Allowed values mapped to display names.
 	 * @param string $selected_value The currently selected value.
 	 * @return void
 	 */
-	private static function select_field( $name, $label, $values, $selected_value ) {
-		echo '<label><span>' . esc_html( $label ) . '</span><select name="' . esc_attr( $name ) . '">';
-		foreach ( $values as $value ) {
-			echo '<option value="' . esc_attr( $value ) . '" ' . selected( $selected_value, $value, false ) . '>' . esc_html( ucwords( str_replace( '-', ' ', $value ) ) ) . '</option>';
+	private static function select_field( $name, $label, $options, $selected_value ) {
+		$select = '<select id="' . esc_attr( $name ) . '" name="' . esc_attr( $name ) . '">';
+		foreach ( $options as $value => $text ) {
+			$select .= '<option value="' . esc_attr( $value ) . '" ' . selected( $selected_value, $value, false ) . '>' . esc_html( $text ) . '</option>';
 		}
-		echo '</select></label>';
+		$select .= '</select>';
+		echo '' === $label ? $select : '<label for="' . esc_attr( $name ) . '"><span>' . esc_html( $label ) . '</span>' . $select . '</label>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every part escaped above.
 	}
 
 	/**
@@ -191,8 +225,8 @@ final class MTS_Accessibility_Task_Tracker {
 		echo '<div class="wrap mts-att-page"><h1>' . esc_html__( 'Accessibility Task Tracker Settings', 'accessibility-task-tracker' ) . '</h1>';
 		if ( $message ) { echo '<div class="notice notice-success"><p>' . esc_html( $message ) . '</p></div>'; }
 		echo '<form method="post">'; wp_nonce_field( 'mts_att_save_settings', 'mts_att_settings_nonce' );
-		echo '<table class="form-table"><tr><th><label for="default_severity">' . esc_html__( 'Default severity', 'accessibility-task-tracker' ) . '</label></th><td>'; self::select_field( 'default_severity', '', array( 'low', 'medium', 'high', 'critical' ), $s['default_severity'] ); echo '</td></tr>';
-		echo '<tr><th><label for="default_status">' . esc_html__( 'Default status', 'accessibility-task-tracker' ) . '</label></th><td>'; self::select_field( 'default_status', '', array( 'open', 'in-progress', 'blocked', 'resolved' ), $s['default_status'] ); echo '</td></tr>';
+		echo '<table class="form-table"><tr><th><label for="default_severity">' . esc_html__( 'Default severity', 'accessibility-task-tracker' ) . '</label></th><td>'; self::select_field( 'default_severity', '', self::severity_labels(), $s['default_severity'] ); echo '</td></tr>';
+		echo '<tr><th><label for="default_status">' . esc_html__( 'Default status', 'accessibility-task-tracker' ) . '</label></th><td>'; self::select_field( 'default_status', '', self::status_labels(), $s['default_status'] ); echo '</td></tr>';
 		echo '<tr><th><label for="export_limit">' . esc_html__( 'CSV export limit', 'accessibility-task-tracker' ) . '</label></th><td><input id="export_limit" name="export_limit" type="number" min="1" max="' . esc_attr( MTS_ATT_Rules::MAX_EXPORT_LIMIT ) . '" value="' . esc_attr( $s['export_limit'] ) . '"></td></tr></table>';
 		submit_button(); echo '</form></div>';
 	}
@@ -222,14 +256,22 @@ final class MTS_Accessibility_Task_Tracker {
 
 	/**
 	 * Print one cell of the task list table.
-	 * Severity/status become colored badges; the URL becomes a safe link showing its host.
+	 * Severity/status become colored badges (text, not color alone, carries the
+	 * meaning); a task with no value yet shows a dash instead of an empty badge.
+	 * The URL becomes a safe link showing its host.
 	 *
 	 * @param string $column  Column key.
 	 * @param int    $post_id Task ID.
 	 * @return void
 	 */
 	public static function column( $column, $post_id ) {
-		if ( in_array( $column, array( 'mts_att_severity', 'mts_att_status' ), true ) ) { $v = get_post_meta( $post_id, '_' . $column, true ); echo '<span class="mts-att-badge mts-att-' . esc_attr( sanitize_html_class( $v ) ) . '">' . esc_html( ucwords( str_replace( '-', ' ', $v ) ) ) . '</span>'; return; }
+		if ( in_array( $column, array( 'mts_att_severity', 'mts_att_status' ), true ) ) {
+			$v      = (string) get_post_meta( $post_id, '_' . $column, true );
+			$labels = 'mts_att_severity' === $column ? self::severity_labels() : self::status_labels();
+			if ( ! isset( $labels[ $v ] ) ) { echo '&mdash;'; return; }
+			echo '<span class="mts-att-badge mts-att-' . esc_attr( sanitize_html_class( $v ) ) . '">' . esc_html( $labels[ $v ] ) . '</span>';
+			return;
+		}
 		if ( 'mts_att_url' === $column ) { $v = get_post_meta( $post_id, '_mts_att_url', true ); echo $v ? '<a target="_blank" rel="noopener noreferrer" href="' . esc_url( $v ) . '">' . esc_html( wp_parse_url( $v, PHP_URL_HOST ) ?: $v ) . '</a>' : '&mdash;'; }
 	}
 
@@ -260,10 +302,10 @@ final class MTS_Accessibility_Task_Tracker {
 		$posts = get_posts( array( 'post_type' => self::TYPE, 'post_status' => array( 'publish', 'draft', 'pending', 'private' ), 'posts_per_page' => $s['export_limit'], 'orderby' => 'ID', 'order' => 'ASC' ) );
 		nocache_headers(); header( 'Content-Type: text/csv; charset=utf-8' ); header( 'Content-Disposition: attachment; filename=accessibility-tasks-' . gmdate( 'Y-m-d-His' ) . '.csv' );
 		$o = fopen( 'php://output', 'w' ); if ( false === $o ) { wp_die( esc_html__( 'Unable to open export stream.', 'accessibility-task-tracker' ) ); }
-		fputs( $o, "\xEF\xBB\xBF" ); $headers = array( 'ID', 'Title', 'Severity', 'Status', 'Affected URL', 'Notes', 'Modified GMT' ); fputcsv( $o, $headers );
+		fputs( $o, "\xEF\xBB\xBF" ); $headers = array( 'ID', 'Title', 'Severity', 'Status', 'Affected URL', 'Notes', 'Modified GMT' ); MTS_ATT_Rules::write_csv_row( $o, $headers );
 		foreach ( $posts as $p ) {
 			$row = array( $p->ID, MTS_ATT_Rules::csv_cell( $p->post_title ), get_post_meta( $p->ID, '_mts_att_severity', true ), get_post_meta( $p->ID, '_mts_att_status', true ), MTS_ATT_Rules::csv_cell( get_post_meta( $p->ID, '_mts_att_url', true ) ), MTS_ATT_Rules::csv_cell( wp_strip_all_tags( $p->post_content ) ), $p->post_modified_gmt );
-			fputcsv( $o, $row );
+			MTS_ATT_Rules::write_csv_row( $o, $row );
 		}
 		fclose( $o ); exit;
 	}
